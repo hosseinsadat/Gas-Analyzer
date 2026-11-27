@@ -25,6 +25,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "data_service.h"
+#include "spi.h"
 #include "semphr.h"
 #include <stdio.h>
 #include "sensor_data.h"
@@ -553,10 +555,12 @@ void StartSensorTask_SPI(void *argument)
 void StartCommTask_NRF_SD(void *argument)
 {
   /* USER CODE BEGIN StartCommTask_NRF_SD */
+  DataService_Init(&hspi3);
   /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    DataService_Process();   /* SD logging + NRF transmit, driven by Logger_State / NRF_State */
+    osDelay(1000);
   }
   /* USER CODE END StartCommTask_NRF_SD */
 }
