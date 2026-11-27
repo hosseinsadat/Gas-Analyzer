@@ -27,6 +27,9 @@ public:
 
     virtual ~warmupScreenPresenter() {}
 
+    /* Live O2 value from the model drives the warm-up end condition */
+    virtual void onGasUpdated(float co_ppm, float o2_percent);
+
 private:
     warmupScreenPresenter();
 

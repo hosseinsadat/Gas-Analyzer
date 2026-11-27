@@ -98,17 +98,39 @@ void Model::calibrateCO2Zero()
 #endif
 }
 
-void Model::calibrateCO2Span(float target_pct)
+bool Model::calibrateCO2Span(float target_pct)
 {
 #ifndef SIMULATOR
     osMutexAcquire(sensorDataMutexHandle, osWaitForever);
     uint16_t raw = gSensorData.rawCO2;
     osMutexRelease(sensorDataMutexHandle);
 
-    g_CalibData.co2.raw_span = (float)raw / 1000.0f;
-    g_CalibData.co2.ref_span = target_pct;
-    Calib_CalculateSlopeOffset(&g_CalibData.co2);
+    /* Reject garbage raw values (wrapped negative / above 30% full scale / ~0). */
+    if (raw < 100u || raw > 30000u)
+    {
+        return false;
+    }
+
+    /* Work on a copy so a bad span never touches the live calibration. */
+    SensorCalibParams_t trial = g_CalibData.co2;
+    trial.raw_span = (float)raw / 1000.0f;
+    trial.ref_span = target_pct;
+    Calib_CalculateSlopeOffset(&trial);
+
+    /* The K33 already reports physical %CO2; software span is only a small trim.
+     * A slope far from 1.0 means the span gas was not really applied (e.g. air or
+     * N2 on the sensor) and would pin the display at 30% -> refuse to save it. */
+    if (!(trial.slope >= 0.5f && trial.slope <= 2.0f) ||
+        !(trial.offset > -3.0f && trial.offset < 3.0f))
+    {
+        return false;
+    }
+
+    g_CalibData.co2 = trial;
     Calib_SaveToEEPROM(&g_CalibData);
+    return true;
+#else
+    return true;
 #endif
 }
 

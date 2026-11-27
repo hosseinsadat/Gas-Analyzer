@@ -121,8 +121,12 @@ void CO2CalScreenView::buttonClickHandler(const touchgfx::AbstractButton& src)
     }
     else if (&src == &btnSpanCO2)
     {
-        /* Perform CO2 span calibration with current target percentage */
-        presenter->co2SpanCalibrate(targetCo2Span);
+        /* Perform CO2 span calibration with current target percentage.
+         * Green = saved, Red = rejected (span gas not applied / raw invalid). */
+        bool ok = presenter->co2SpanCalibrate(targetCo2Span);
+        txtSpan_1.setColor(ok ? touchgfx::Color::getColorFromRGB(0, 255, 0)
+                              : touchgfx::Color::getColorFromRGB(255, 0, 0));
+        txtSpan_1.invalidate();
     }
     else if (&src == &btn_increase_co2_span)
     {

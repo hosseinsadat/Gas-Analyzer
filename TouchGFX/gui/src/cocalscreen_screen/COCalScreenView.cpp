@@ -47,7 +47,7 @@ void COCalScreenView::decreaseSpan()
 
 void COCalScreenView::updateSpanDisplay()
 {
-    Unicode::snprintf(txtSpanCOBuffer, TXTSPANCO_SIZE, "%.0f", targetCoSpan);
+    Unicode::snprintfFloat(txtSpanCOBuffer, TXTSPANCO_SIZE, "%.0f", targetCoSpan);
     txtSpanCO.invalidate();
 }
 

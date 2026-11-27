@@ -1,12 +1,16 @@
 #include <gui/warmupscreen_screen/warmupScreenView.hpp>
 
 warmupScreenView::warmupScreenView()
+    : ticks(0), gotValidO2(false), progressO2(0.0f)
 {
 }
 
 void warmupScreenView::setupScreen()
 {
     warmupScreenViewBase::setupScreen();
+    ticks = 0;
+    gotValidO2 = false;
+    progressO2 = 0.0f;
     warmup_progressbar.setValue(0);
     warmup_progressbar.invalidate();
 }
@@ -16,24 +20,37 @@ void warmupScreenView::tearDownScreen()
     warmupScreenViewBase::tearDownScreen();
 }
 
-void warmupScreenView::handleTickEvent()
+void warmupScreenView::onO2Updated(float o2_percent)
 {
-    static uint32_t ticks = 0;
-    ticks++;
-
-    /* Calculate progress percentage (0 to 100) linearly over 20 seconds (1200 ticks at 60 fps) */
-    uint32_t progress = (ticks * 100) / 1200;
-    if (progress > 100)
+    /* Before the first O2 sample arrives gSensorData is still 0 - ignore it,
+     * otherwise warm-up would end immediately. */
+    if (o2_percent < 1.0f)
     {
-        progress = 100;
+        return;
     }
+    gotValidO2 = true;
 
-    warmup_progressbar.setValue(progress);
+    /* Progress: 0 % at 25.0 O2, 100 % at 24.0 O2 (monotonic) */
+    float p = (O2_START_PCT - o2_percent) / (O2_START_PCT - O2_DONE_PCT) * 100.0f;
+    if (p < 0.0f)   { p = 0.0f; }
+    if (p > 100.0f) { p = 100.0f; }
+    if (p > progressO2) { progressO2 = p; }
+
+    warmup_progressbar.setValue((int)progressO2);
     warmup_progressbar.invalidate();
 
-    if (ticks >= 1200)
+    if (o2_percent <= O2_DONE_PCT)
     {
-        ticks = 0; /* Reset for future power-ons */
+        application().gotomainScreenScreenNoTransition();
+    }
+}
+
+void warmupScreenView::handleTickEvent()
+{
+    /* Safety net: never get stuck here if O2 never reaches 24 % */
+    ticks++;
+    if (ticks >= MAX_WARMUP_TICKS)
+    {
         application().gotomainScreenScreenNoTransition();
     }
 }

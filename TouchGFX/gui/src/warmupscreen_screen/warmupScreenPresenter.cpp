@@ -7,6 +7,11 @@ warmupScreenPresenter::warmupScreenPresenter(warmupScreenView& v)
 
 }
 
+void warmupScreenPresenter::onGasUpdated(float co_ppm, float o2_percent)
+{
+    view.onO2Updated(o2_percent);
+}
+
 void warmupScreenPresenter::activate()
 {
 

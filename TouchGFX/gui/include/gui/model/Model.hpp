@@ -21,7 +21,7 @@ public:
 	void calibrateO2Zero();
 	void calibrateO2Span(float target_pct);
 	void calibrateCO2Zero();
-	void calibrateCO2Span(float target_pct);
+	bool calibrateCO2Span(float target_pct);
 
 	// Senseair K33 Modbus Calibration Triggers
 	bool calibrateK33ZeroAir();

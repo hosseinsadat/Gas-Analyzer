@@ -17,9 +17,9 @@ void CO2CalScreenPresenter::co2ZeroCalibrate()
     model->calibrateCO2Zero();
 }
 
-void CO2CalScreenPresenter::co2SpanCalibrate(float target_pct)
+bool CO2CalScreenPresenter::co2SpanCalibrate(float target_pct)
 {
-    model->calibrateCO2Span(target_pct);
+    return model->calibrateCO2Span(target_pct);
 }
 
 void CO2CalScreenPresenter::co2ResetCalibrate()

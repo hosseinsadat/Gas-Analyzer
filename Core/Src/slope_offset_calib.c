@@ -82,6 +82,14 @@ bool Calib_LoadFromEEPROM(EEPROM_CalibData_t *data)
         return false;
     }
 
+    /* Self-heal: a previously saved CO2 calibration with an absurd slope/offset
+     * (e.g. span taken without span gas) pins the display at 30%. Reset it. */
+    if (!(temp.co2.slope >= 0.5f && temp.co2.slope <= 2.0f) ||
+        !(temp.co2.offset > -3.0f && temp.co2.offset < 3.0f))
+    {
+        Calib_ResetCO2(&temp);
+    }
+
     memcpy(data, &temp, sizeof(EEPROM_CalibData_t));
     return true;
 }
