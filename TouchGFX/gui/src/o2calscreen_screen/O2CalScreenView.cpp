@@ -67,7 +67,10 @@ void O2CalScreenView::buttonClickHandler(const touchgfx::AbstractButton& src)
     else if (&src == &btnSpanO2)
     {
         /* Perform O2 span calibration with current target percentage */
-        presenter->o2SpanCalibrate(targetO2Span);
+        bool ok = presenter->o2SpanCalibrate(targetO2Span);
+        txtSpan_1.setColor(ok ? touchgfx::Color::getColorFromRGB(0, 255, 0)
+                              : touchgfx::Color::getColorFromRGB(255, 0, 0));
+        txtSpan_1.invalidate();
     }
     else if (&src == &btn_increase_o2_span)
     {

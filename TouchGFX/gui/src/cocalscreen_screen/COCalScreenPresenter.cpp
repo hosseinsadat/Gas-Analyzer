@@ -17,9 +17,9 @@ void COCalScreenPresenter::coZeroCalibrate()
     model->calibrateCOZero();
 }
 
-void COCalScreenPresenter::coSpanCalibrate(float target_ppm)
+bool COCalScreenPresenter::coSpanCalibrate(float target_ppm)
 {
-    model->calibrateCOSpan(target_ppm);
+    return model->calibrateCOSpan(target_ppm);
 }
 
 void COCalScreenPresenter::coResetCalibrate()

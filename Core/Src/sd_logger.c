@@ -25,7 +25,7 @@ bool SdLogger_Start(void)
         return false;
     }
     s_open = true;
-    return SdLogger_WriteLine("ms,CO2_pct,O2_pct,CO_ppm,Temp_C,Hum_pct\r\n");
+    return SdLogger_WriteLine("datetime,CO2_pct,O2_pct,CO_ppm,Temp_C,Hum_pct\r\n");
 }
 
 bool SdLogger_WriteLine(const char *line)

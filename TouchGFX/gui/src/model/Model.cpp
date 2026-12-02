@@ -42,17 +42,40 @@ void Model::calibrateCOZero()
 #endif
 }
 
-void Model::calibrateCOSpan(float target_ppm)
+#ifndef SIMULATOR
+/* A span result is believable only if its slope stays within 4x of the factory slope
+ * (same sign). Otherwise the span gas was not applied and the display would be junk. */
+static bool spanSlopeSane(float slope, float factorySlope)
+{
+    float r = slope / factorySlope;
+    return (r >= 0.25f && r <= 4.0f);   /* false for NaN / Inf as well */
+}
+#endif
+
+bool Model::calibrateCOSpan(float target_ppm)
 {
 #ifndef SIMULATOR
     osMutexAcquire(sensorDataMutexHandle, osWaitForever);
     int16_t raw = gSensorData.rawCO;
     osMutexRelease(sensorDataMutexHandle);
 
-    g_CalibData.co.raw_span = (float)raw;
-    g_CalibData.co.ref_span = target_ppm;
-    Calib_CalculateSlopeOffset(&g_CalibData.co);
+    SensorCalibParams_t trial = g_CalibData.co;
+    trial.raw_span = (float)raw;
+    trial.ref_span = target_ppm;
+    Calib_CalculateSlopeOffset(&trial);
+
+    EEPROM_CalibData_t factory;
+    Calib_ResetCO(&factory);
+    if (!spanSlopeSane(trial.slope, factory.co.slope))
+    {
+        return false;
+    }
+
+    g_CalibData.co = trial;
     Calib_SaveToEEPROM(&g_CalibData);
+    return true;
+#else
+    return true;
 #endif
 }
 
@@ -70,17 +93,30 @@ void Model::calibrateO2Zero()
 #endif
 }
 
-void Model::calibrateO2Span(float target_pct)
+bool Model::calibrateO2Span(float target_pct)
 {
 #ifndef SIMULATOR
     osMutexAcquire(sensorDataMutexHandle, osWaitForever);
     int16_t raw = gSensorData.rawO2;
     osMutexRelease(sensorDataMutexHandle);
 
-    g_CalibData.o2.raw_span = (float)raw;
-    g_CalibData.o2.ref_span = target_pct;
-    Calib_CalculateSlopeOffset(&g_CalibData.o2);
+    SensorCalibParams_t trial = g_CalibData.o2;
+    trial.raw_span = (float)raw;
+    trial.ref_span = target_pct;
+    Calib_CalculateSlopeOffset(&trial);
+
+    EEPROM_CalibData_t factory;
+    Calib_ResetO2(&factory);
+    if (!spanSlopeSane(trial.slope, factory.o2.slope))
+    {
+        return false;
+    }
+
+    g_CalibData.o2 = trial;
     Calib_SaveToEEPROM(&g_CalibData);
+    return true;
+#else
+    return true;
 #endif
 }
 

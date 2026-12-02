@@ -17,9 +17,9 @@ public:
 
 	// Calibration functions
 	void calibrateCOZero();
-	void calibrateCOSpan(float target_ppm);
+	bool calibrateCOSpan(float target_ppm);
 	void calibrateO2Zero();
-	void calibrateO2Span(float target_pct);
+	bool calibrateO2Span(float target_pct);
 	void calibrateCO2Zero();
 	bool calibrateCO2Span(float target_pct);
 

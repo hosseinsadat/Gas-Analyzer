@@ -22,7 +22,7 @@ void DataService_Process(void)
     float co2, o2, co, temp, hum;
     RTC_TimeTypeDef t; RTC_DateTypeDef d;
 
-    if (osMutexAcquire(sensorDataMutexHandle, pdMS_TO_TICKS(50)) != osOK) return;
+    if (osMutexAcquire(sensorDataMutexHandle, 50U) != osOK) return;
     co2 = gSensorData.co2_p;          /* volume %  (co2_ppm is uint16 and overflows above 6.5%) */
     o2  = gSensorData.o2_percent;
     co  = gSensorData.co_ppm;
@@ -56,7 +56,7 @@ void DataService_Process(void)
         s_nrfOn = false;
     }
     if (s_nrfOn) {
-        char pl[32];
+        char pl[32] = {0};   /* zero padded: radio always sends 32 bytes */
         /* Receiver format "SSSCOO%4dT%2dH%2dF": CO2 is sent as percent x100 (0..3000) */
         int c = clampi((int)(co2 * 100.0f + 0.5f), 0, 9999);
         int T = clampi((int)(temp + 0.5f), 0, 99);

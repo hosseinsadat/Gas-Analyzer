@@ -61,7 +61,10 @@ void COCalScreenView::buttonClickHandler(const touchgfx::AbstractButton& src)
     else if (&src == &btnSpanCO)
     {
         /* Perform CO span calibration with current target PPM */
-        presenter->coSpanCalibrate(targetCoSpan);
+        bool ok = presenter->coSpanCalibrate(targetCoSpan);
+        txtSpan_1.setColor(ok ? touchgfx::Color::getColorFromRGB(0, 255, 0)
+                              : touchgfx::Color::getColorFromRGB(255, 0, 0));
+        txtSpan_1.invalidate();
     }
     else if (&src == &btn_increase_co_span)
     {

@@ -53,6 +53,7 @@ DSTATUS SDSPI_initialize(BYTE pdrv)
     uint32_t t0;
 
     s_hc = 0;
+    s_stat = STA_NOINIT;                                    /* re-init must start from "not ready" */
     cs(1);
     for (int i = 0; i < 10; i++) xb(0xFF);                 /* 80 clocks, CS high */
 
@@ -110,7 +111,7 @@ DRESULT SDSPI_write(BYTE pdrv, const BYTE *buf, DWORD sector, UINT count)
     while (count--) {
         if (cmd(24, sector) != 0) { deselect(); return RES_ERROR; }
         xb(0xFF); xb(0xFE);
-        HAL_SPI_Transmit(SD_SPI, (uint8_t *)buf, 512, 200);
+        if (HAL_SPI_Transmit(SD_SPI, (uint8_t *)buf, 512, 200) != HAL_OK) { deselect(); return RES_ERROR; }
         xb(0xFF); xb(0xFF);
         if ((xb(0xFF) & 0x1F) != 0x05) { deselect(); return RES_ERROR; }
         if (!wait_ready(500)) { deselect(); return RES_ERROR; }

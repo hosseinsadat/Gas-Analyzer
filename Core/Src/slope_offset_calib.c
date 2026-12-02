@@ -90,6 +90,16 @@ bool Calib_LoadFromEEPROM(EEPROM_CalibData_t *data)
         Calib_ResetCO2(&temp);
     }
 
+    {
+        EEPROM_CalibData_t factory;
+        Calib_ResetCO(&factory);
+        Calib_ResetO2(&factory);
+        float rco = temp.co.slope / factory.co.slope;
+        float ro2 = temp.o2.slope / factory.o2.slope;
+        if (!(rco >= 0.1f && rco <= 10.0f)) { Calib_ResetCO(&temp); }
+        if (!(ro2 >= 0.1f && ro2 <= 10.0f)) { Calib_ResetO2(&temp); }
+    }
+
     memcpy(data, &temp, sizeof(EEPROM_CalibData_t));
     return true;
 }
