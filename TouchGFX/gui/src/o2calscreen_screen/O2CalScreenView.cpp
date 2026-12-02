@@ -1,4 +1,5 @@
 #include <gui/o2calscreen_screen/O2CalScreenView.hpp>
+#include <touchgfx/Color.hpp>
 
 O2CalScreenView::O2CalScreenView()
     : targetO2Span(20.9f)

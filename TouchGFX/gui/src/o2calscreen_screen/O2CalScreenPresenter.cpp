@@ -17,9 +17,9 @@ void O2CalScreenPresenter::o2ZeroCalibrate()
     model->calibrateO2Zero();
 }
 
-void O2CalScreenPresenter::o2SpanCalibrate(float target_pct)
+bool O2CalScreenPresenter::o2SpanCalibrate(float target_pct)
 {
-    model->calibrateO2Span(target_pct);
+    return model->calibrateO2Span(target_pct);
 }
 
 void O2CalScreenPresenter::o2ResetCalibrate()

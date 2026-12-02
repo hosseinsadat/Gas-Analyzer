@@ -1,4 +1,5 @@
 #include <gui/cocalscreen_screen/COCalScreenView.hpp>
+#include <touchgfx/Color.hpp>
 
 COCalScreenView::COCalScreenView()
     : targetCoSpan(1000.0f)
