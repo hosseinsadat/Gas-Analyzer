@@ -41,7 +41,7 @@ public:
 	float getO2Slope();
 
 	// Factory Reset Trigger
-	void resetFactoryCalib();
+	bool resetFactoryCalib();
 
 protected:
 	ModelListener *modelListener;

@@ -2,6 +2,8 @@
 #include <gui/model/ModelListener.hpp>
 
 #ifndef SIMULATOR
+#include <cstdio>
+#include <cstring>
 #include "sensor_data.h"
 #include "stm32h7xx_hal.h"
 #include "ee_test.h"
@@ -327,10 +329,30 @@ float Model::getO2Slope()
 #endif
 }
 
-void Model::resetFactoryCalib()
+/* Restores factory calibration in RAM and EEPROM.
+ * Returns true only when the EEPROM copy was written AND read back identical. */
+bool Model::resetFactoryCalib()
 {
 #ifndef SIMULATOR
     Calib_ResetDefaults(&g_CalibData);
-    Calib_SaveToEEPROM(&g_CalibData);
+    bool saved = Calib_SaveToEEPROM(&g_CalibData);
+
+    bool verified = false;
+    if (saved)
+    {
+        EEPROM_CalibData_t check;
+        memset(&check, 0, sizeof(check));
+        verified = Calib_LoadFromEEPROM(&check) &&
+                   (memcmp(&check, &g_CalibData, sizeof(check)) == 0);
+    }
+
+    printf("[CAL] factory reset: saved=%d verified=%d | CO slope=%f ofs=%f | O2 slope=%f ofs=%f | CO2 slope=%f ofs=%f\r\n",
+           (int)saved, (int)verified,
+           g_CalibData.co.slope,  g_CalibData.co.offset,
+           g_CalibData.o2.slope,  g_CalibData.o2.offset,
+           g_CalibData.co2.slope, g_CalibData.co2.offset);
+    return verified;
+#else
+    return true;
 #endif
 }

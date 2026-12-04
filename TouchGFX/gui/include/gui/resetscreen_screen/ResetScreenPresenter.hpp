@@ -28,9 +28,9 @@ public:
     virtual ~ResetScreenPresenter() {}
 
     /* Expose Factory Reset logic to the View */
-    void triggerFactoryReset()
+    bool triggerFactoryReset()
     {
-        model->resetFactoryCalib();
+        return model->resetFactoryCalib();
     }
 
 private:
