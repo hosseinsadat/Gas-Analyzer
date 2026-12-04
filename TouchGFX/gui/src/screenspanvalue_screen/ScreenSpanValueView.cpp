@@ -5,49 +5,31 @@ ScreenSpanValueView::ScreenSpanValueView()
 {
 }
 
+void ScreenSpanValueView::showValue(touchgfx::TextAreaWithOneWildcard& row,
+                                    touchgfx::Unicode::UnicodeChar* buf,
+                                    const char* fmt, float value)
+{
+    char tmp[24];
+    snprintf(tmp, sizeof(tmp), fmt, (double)value);
+    touchgfx::Unicode::fromUTF8((const uint8_t*)tmp, buf, VALUE_BUF_SIZE);
+
+    row.setWildcard(buf);
+    row.resizeToCurrentText();   /* the box was sized for "0000" - without this the number is cut off */
+    row.setVisible(true);
+    row.invalidate();
+}
+
 void ScreenSpanValueView::setupScreen()
 {
     ScreenSpanValueViewBase::setupScreen();
 
-    // Dynamically re-assign wildcards to use our larger safe buffers (capacity 32 >= 24)
-    txtCO2_offset.setWildcard(co2_buffer);
-    txtCO_offset.setWildcard(co_buffer);
-    txtO2_offset.setWildcard(o2_buffer);
-
-    // Retrieve active calibration offsets and slopes from the Model via the Presenter
-    float co2_offset = presenter->getCO2Offset();
-    float co2_slope  = presenter->getCO2Slope();
-    float co_offset  = presenter->getCOOffset();
-    float co_slope   = presenter->getCOSlope();
-    float o2_offset  = presenter->getO2Offset();
-    float o2_slope   = presenter->getO2Slope();
-
-    // Format active calibration parameters to the requested layout: OFS: [Offset] | SLP: [Slope]
-    // OFS formatted with %+.3f (to explicitly print positive/negative sign), SLP formatted with %.4f
-    char temp_buf[32];
-
-    snprintf(temp_buf, sizeof(temp_buf), "OFS: %+.3f | SLP: %.4f", co2_offset, co2_slope);
-    touchgfx::Unicode::fromUTF8((const unsigned char*)temp_buf, co2_buffer, 32);
-
-    snprintf(temp_buf, sizeof(temp_buf), "OFS: %+.3f | SLP: %.4f", co_offset, co_slope);
-    touchgfx::Unicode::fromUTF8((const unsigned char*)temp_buf, co_buffer, 32);
-
-    snprintf(temp_buf, sizeof(temp_buf), "OFS: %+.3f | SLP: %.4f", o2_offset, o2_slope);
-    touchgfx::Unicode::fromUTF8((const unsigned char*)temp_buf, o2_buffer, 32);
-
-    // Force a visual repaint of the updated text widgets
-    txtCO2_offset.invalidate();
-    txtCO_offset.invalidate();
-    txtO2_offset.invalidate();
-
-    // Hide the separate slope text widgets to maintain a clean, combined single-row layout
-    txtCO2_slope.setVisible(false);
-    txtCO_slope.setVisible(false);
-    txtO2_slope.setVisible(false);
-
-    txtCO2_slope.invalidate();
-    txtCO_slope.invalidate();
-    txtO2_slope.invalidate();
+    /* Active calibration parameters, read through the presenter from the model */
+    showValue(txtCO2_offset, co2OfsBuf, "%+.3f", presenter->getCO2Offset());
+    showValue(txtCO2_slope,  co2SlpBuf, "%.4f",  presenter->getCO2Slope());
+    showValue(txtCO_offset,  coOfsBuf,  "%+.3f", presenter->getCOOffset());
+    showValue(txtCO_slope,   coSlpBuf,  "%.4f",  presenter->getCOSlope());
+    showValue(txtO2_offset,  o2OfsBuf,  "%+.3f", presenter->getO2Offset());
+    showValue(txtO2_slope,   o2SlpBuf,  "%.4f",  presenter->getO2Slope());
 }
 
 void ScreenSpanValueView::tearDownScreen()
