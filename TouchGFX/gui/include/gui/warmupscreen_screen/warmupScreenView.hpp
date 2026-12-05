@@ -17,13 +17,18 @@ public:
     void onO2Updated(float o2_percent);
 
 protected:
-    static constexpr float    O2_START_PCT   = 25.0f; /* sensor reads 25 % (clamp) at power-on */
-    static constexpr float    O2_DONE_PCT    = 24.0f; /* warm-up finished when O2 <= 24 %      */
-    static constexpr uint32_t MAX_WARMUP_TICKS = 60u * 180u; /* safety: 180 s at 60 fps       */
+    static constexpr float    O2_START_PCT       = 25.0f;   /* sensor reads 25 % (clamp) at power-on */
+    static constexpr float    O2_DONE_PCT        = 24.0f;   /* warm-up finished when O2 <= 24 %      */
+    static constexpr uint32_t EXPECTED_WARMUP_MS = 300000u; /* bar reaches 95 % after 5 min even if O2 is still clamped at 25 % */
+    static constexpr uint32_t MAX_WARMUP_MS      = 600000u; /* safety: leave the screen after 10 min */
 
     uint32_t ticks;
-    bool     gotValidO2;   /* a real (non-zero) O2 reading has been received */
-    float    progressO2;   /* 0..100, never goes backwards */
+    uint32_t startMs;
+    float    progressO2;   /* 0..100 from the O2 reading, never goes backwards */
+    int      shownValue;   /* last value written to the bar */
+
+    uint32_t nowMs() const;
+    void     updateBar();
 };
 
 #endif // WARMUPSCREENVIEW_HPP
